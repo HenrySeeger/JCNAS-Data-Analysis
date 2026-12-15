@@ -1,3 +1,4 @@
 pyproj
 matplotlib
 streamlit-analytics2
+scikit-learn

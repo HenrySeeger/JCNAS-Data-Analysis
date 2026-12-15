@@ -8,6 +8,7 @@ import streamlit as st
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 import matplotlib.ticker as mticker
+from sklearn.preprocessing import PolynomialFeatures
 
 st.session_state.setdefault("data_objects", [])
 st.session_state.setdefault("x_groups_dict", {})
@@ -57,6 +58,11 @@ linestyle_reference_table = {"-" : "Solid",
                              "--" : "Dashes",
                              (0, (10, 3)) : "Long Dashes",
                              "-." : "Dashes and Dots"}
+
+k = np.arange(6).reshape(3, 2)
+st.text(k)
+poly = PolynomialFeatures(degree=2)
+st.text(poly.fit_transform(k))
 
 def interpret_colors(colors, desired_num_colors, entry_type):
   if len(colors) == 0:
@@ -624,7 +630,7 @@ if st.session_state.GraphTypeSelect != "Select a Graph Type":
       #* Y-Axis Grid Lines
       col1, col2 = st.columns([2, 10], gap = None)
       with col1:
-        st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px;'>Y-Axis Lines:</div>", unsafe_allow_html = True)
+        st.markdown(f"<div style='padding-top: 9px; text-align: right; padding-right: 15px;'>Y-Axis Lines:</div>", unsafe_allow_html = True)
       with col2:
         y_axis_grid_lines = st.toggle(label = "y_axis_grid_lines", value = False, label_visibility = "collapsed")
 
@@ -783,6 +789,17 @@ if st.session_state.GraphTypeSelect == "Line Chart":
         return linestyle_reference_table[value]
       line_styles = st.multiselect(label = "line_styles", options = linestyle_reference_table.keys(), key = "line_styles", accept_new_options = False, label_visibility = "collapsed", format_func = line_styles_format)
 
+    #* Toggle Trend Line
+    col1, col2, col3, col4, col5 = st.columns([1.75, 1, 2.5, 2.25, 4.5], gap = None)
+    with col1:
+      st.markdown(f"<div style='padding-top: 9px; text-align: right; padding-right: 15px;'>Trend Line:</div>", unsafe_allow_html = True)
+    with col2:
+      trend_line_toggle = st.toggle(label = "trend_line_toggle", value = False, label_visibility = "collapsed")
+    with col3:
+      st.markdown(f"<div style='padding-top: 9px; text-align: right; padding-right: 15px;'>Trend Line Degree:</div>", unsafe_allow_html = True)
+    with col4:
+      trend_line_degree = st.number_input(label = "trend_line_degree", value = 1, min_value = 1, max_value = 5, step = 1, label_visibility = "collapsed")
+
 #* Made for formatting graphs made with Plotly
 def plt_formatting(fig):
   fig.update_xaxes(showline = True,
@@ -830,7 +847,7 @@ def plt_formatting(fig):
 
 #* Automatically vs Manually Update Graph
 col1, col2, col3 = st.columns([3.1, 0.8, 8.1], gap = None)
-with col2:
+with col2: # Weird outline (2, 1, 3) is because col_1 and col_3 need col_2's status
   st.toggle(label = "automatically_update_graph", value = True, key = "automatically_update_graph_toggle", label_visibility = "collapsed")
 with col1:
   st.button(label = "Manually Update Graph", key = "manually_update_graph", disabled = st.session_state.automatically_update_graph_toggle)
