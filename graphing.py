@@ -8,7 +8,7 @@ import streamlit as st
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 import matplotlib.ticker as mticker
-from sklearn.preprocessing import PolynomialFeatures
+# from sklearn.preprocessing import PolynomialFeatures
 
 st.session_state.setdefault("data_objects", [])
 st.session_state.setdefault("x_groups_dict", {})
@@ -59,10 +59,10 @@ linestyle_reference_table = {"-" : "Solid",
                              (0, (10, 3)) : "Long Dashes",
                              "-." : "Dashes and Dots"}
 
-k = np.arange(6).reshape(3, 2)
-st.text(k)
-poly = PolynomialFeatures(degree=2)
-st.text(poly.fit_transform(k))
+# k = np.arange(6).reshape(3, 2)
+# st.text(k)
+# poly = PolynomialFeatures(degree=2)
+# st.text(poly.fit_transform(k))
 
 def interpret_colors(colors, desired_num_colors, entry_type):
   if len(colors) == 0:
