@@ -8,49 +8,51 @@ import streamlit as st
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 import matplotlib.ticker as mticker
-# from sklearn.preprocessing import PolynomialFeatures
+import matplotlib.colors as mpl_colors
+from sklearn.metrics import r2_score
 
 st.session_state.setdefault("data_objects", [])
 st.session_state.setdefault("x_groups_dict", {})
 st.session_state.setdefault("y_groups_dict", {})
 
-line_markers_reference_table = {"." : "Point",
-                           "," : "Pixel",
-                           "o" : "Circle",
-                           "v" : "Triangle Down",
-                           "^" : "Triangle Up",
-                           "<" : "Triangle Left",
-                           ">" : "Triangle Right",
-                           "1" : "Tri Down",
-                           "2" : "Tri Up",
-                           "3" : "Tri Left",
-                           "4" : "Tri Right",
-                           "8" : "Octagon",
-                           "s" : "Square",
-                           "p" : "Pentagon",
-                           "P" : "Plus (Filled)",
-                           "*" : "Star",
-                           "h" : "Hexagon1",
-                           "H" : "Hexagon2",
-                           "+" : "Plus",
-                           "x" : "X",
-                           "X" : "X (Filled)",
-                           "D" : "Diamond",
-                           "d" : "Thin Diamond",
-                           "|" : "Vline",
-                           "_" : "Hline",
-                           0 : "Tick Left",
-                           1 : "Tick right",
-                           2 : "Tick Up",
-                           3 : "Tick Down",
-                           4 : "Caret Left",
-                           5 : "Caret Right",
-                           6 : "Caret Up",
-                           7 : "Caret Down",
-                           8 : "Caret Left (Centered at Base)",
-                           9 : "Caret Right (Centered at Base)",
-                           10 : "Caret Up (Centered at Base)",
-                           11 : "Caret Down (Centered at Base)"}
+line_markers_reference_table = {"" : "None",
+                                "." : "Point",
+                                "," : "Pixel",
+                                "o" : "Circle",
+                                "v" : "Triangle Down",
+                                "^" : "Triangle Up",
+                                "<" : "Triangle Left",
+                                ">" : "Triangle Right",
+                                "1" : "Tri Down",
+                                "2" : "Tri Up",
+                                "3" : "Tri Left",
+                                "4" : "Tri Right",
+                                "8" : "Octagon",
+                                "s" : "Square",
+                                "p" : "Pentagon",
+                                "P" : "Plus (Filled)",
+                                "*" : "Star",
+                                "h" : "Hexagon1",
+                                "H" : "Hexagon2",
+                                "+" : "Plus",
+                                "x" : "X",
+                                "X" : "X (Filled)",
+                                "D" : "Diamond",
+                                "d" : "Thin Diamond",
+                                "|" : "Vline",
+                                "_" : "Hline",
+                                0 : "Tick Left",
+                                1 : "Tick right",
+                                2 : "Tick Up",
+                                3 : "Tick Down",
+                                4 : "Caret Left",
+                                5 : "Caret Right",
+                                6 : "Caret Up",
+                                7 : "Caret Down",
+                                8 : "Caret Left (Centered at Base)",
+                                9 : "Caret Right (Centered at Base)",
+                                10 : "Caret Up (Centered at Base)",
+                                11 : "Caret Down (Centered at Base)"}
 
 linestyle_reference_table = {"-" : "Solid",
                              ":" : "Dotted",
@@ -59,26 +61,21 @@ linestyle_reference_table = {"-" : "Solid",
                              (0, (10, 3)) : "Long Dashes",
                              "-." : "Dashes and Dots"}
 
-# k = np.arange(6).reshape(3, 2)
-# st.text(k)
-# poly = PolynomialFeatures(degree=2)
-# st.text(poly.fit_transform(k))
-
 def interpret_colors(colors, desired_num_colors, entry_type):
   if len(colors) == 0:
-    return ([plt.get_cmap("tab10")(i / 10) for i in range(10)] * (1 + desired_num_colors // 10))[:desired_num_colors]
+    return ([list(plt.get_cmap("tab10")(i / 10)) for i in range(10)] * (1 + desired_num_colors // 10))[:desired_num_colors]
 
   if entry_type == "Color Map Entry":
-    return [plt.get_cmap(colors)(i / desired_num_colors) for i in range(desired_num_colors)]
+    return [list(plt.get_cmap(colors)(i / desired_num_colors)) for i in range(desired_num_colors)]
   else:
     if entry_type == "Single Entry":
       colors = [colors]
 
-    colors = [color # Written colors (e.g. "red", "green", "gold", "thistle", etc)
+    colors = [list(mpl_colors.to_rgb(color)) + [1] # Written colors (e.g. "red", "green", "gold", "thistle", etc), converts to RGBA
               if re.match(r"[a-zA-z]+", color) else
 
-              # Hex codes (e.g. "#1bE012"), assumes exactly 6 chars after the '#'
-              [int(color[1:][i:i + 2], 16) / 255 for i in range(0, 6, 2)]
+              # Hex codes (e.g. "#1bE012"), assumes exactly 6 chars after the '#', converts to RGB
+              [int(color[1:][i:i + 2], 16) / 255 for i in range(0, 6, 2)] + [1]
               if re.match(r"#\w{6}", color) else
 
               # RGBA values (e.g. "(200, 150, 80)", "120, 0, 255, 100", etc), RGB values are 0-255, A value is optional and 0-100, '()' are optional
@@ -789,16 +786,20 @@ if st.session_state.GraphTypeSelect == "Line Chart":
         return linestyle_reference_table[value]
       line_styles = st.multiselect(label = "line_styles", options = linestyle_reference_table.keys(), key = "line_styles", accept_new_options = False, label_visibility = "collapsed", format_func = line_styles_format)
 
-    #* Toggle Trend Line
-    col1, col2, col3, col4, col5 = st.columns([1.75, 1, 2.5, 2.25, 4.5], gap = None)
+    #* Trend Line
+    col1, col2, col3, col4, col5, col6 = st.columns([1.75, 2, 3, 1, 3.25, 1], gap = None)
     with col1:
       st.markdown(f"<div style='padding-top: 9px; text-align: right; padding-right: 15px;'>Trend Line:</div>", unsafe_allow_html = True)
     with col2:
       trend_line_toggle = st.toggle(label = "trend_line_toggle", value = False, label_visibility = "collapsed")
     with col3:
-      st.markdown(f"<div style='padding-top: 9px; text-align: right; padding-right: 15px;'>Trend Line Degree:</div>", unsafe_allow_html = True)
+      st.markdown(f"<div style='padding-top: 9px; text-align: right; padding-right: 15px;'>Trend Line Equations:</div>", unsafe_allow_html = True)
     with col4:
-      trend_line_degree = st.number_input(label = "trend_line_degree", value = 1, min_value = 1, max_value = 5, step = 1, label_visibility = "collapsed")
+      trend_line_equation = st.toggle(label = "trend_line_equation", value = False, label_visibility = "collapsed")
+    with col5:
+      st.markdown(f"<div style='padding-top: 9px; text-align: right; padding-right: 15px;'>Show R² Values:</div>", unsafe_allow_html = True)
+    with col6:
+      r_square_toggle = st.toggle(label = "r_square_toggle", value = False, label_visibility = "collapsed")
 
 #* Made for formatting graphs made with Plotly
 def plt_formatting(fig):
@@ -923,6 +924,8 @@ if (st.session_state.automatically_update_graph_toggle or st.session_state.manua
 
     case "Line Chart":
       line_colors = interpret_colors(line_colors, len(st.session_state.y_groups_dict), line_colors_entry_type)
+      r2_text = ("R² Values" if r_square_toggle else "") + (" and " if r_square_toggle and trend_line_equation else "") + ("Trendline Equations") + ":"
+
       for i, group_name in enumerate(st.session_state.y_groups_dict.keys()):
         line_kwargs = {"color" : line_colors[i], "marker" : "" if line_markers == [] else line_markers[i % len(line_markers)], "linestyle" : None if line_styles == [] else line_styles[i % len(line_styles)]}
         
@@ -1034,7 +1037,21 @@ if (st.session_state.automatically_update_graph_toggle or st.session_state.manua
           return [x_coords, y_coords]
 
         values = st.session_state.y_groups_dict[group_name]
-        ax.plot(*line_group_sizes(values[0], set(values[1])), label = group_name, **line_kwargs)
+        x_coords, y_coords = line_group_sizes(values[0], set(values[1]))
+        ax.plot(x_coords, y_coords, label = group_name, **line_kwargs)
+
+        if (trend_line_toggle):
+          fit = np.polyfit(x_coords, y_coords, 1)
+          fit_x_coords = [float(coords_subset) for i in range(len(x_coords) - 1) for coords_subset in list(np.arange(x_coords[i], x_coords[i + 1], (x_coords[i + 1] - x_coords[i]) / 10))] + [x_coords[-1]]
+          fit_y_coords = [np.cumsum([fit_val * math.pow(x, i) for i, fit_val in zip(range(1, -1, -1), fit)])[-1] for x in fit_x_coords]
+          
+          r2_text += f"\n{group_name}: "
+          if (r_square_toggle):
+            r2_text += f"{round(r2_score(y_coords, [fit_y_coords[i] for i in  range(0, len(fit_y_coords) + 1, 10)]), 5)}"
+          if (trend_line_equation):
+            r2_text += f"{"  |  " if r_square_toggle else ""}{round(fit[0], 3)}x + {round(fit[1], 3)}"
+          
+          ax.plot(fit_x_coords, fit_y_coords, color = line_kwargs["color"][:3] + [line_kwargs["color"][3] * 0.5], label = group_name + " Trendline")
 
   #* X-Axis Formatting
   if st.session_state.GraphTypeSelect not in ["Pie Chart"]:
@@ -1061,6 +1078,11 @@ if (st.session_state.automatically_update_graph_toggle or st.session_state.manua
       ax.grid(axis = 'y')
       ax.set_axisbelow(True)
 
+  #* Trendline R Squared Values And Equations
+  if (trend_line_toggle and (r_square_toggle or trend_line_equation)):
+    plt.figtext(x = 0.13, y = 0, s = r2_text, ha = "left", va = "top")
+
+  #* Legend
   if show_legend:
     legend_kwargs = {}
 
