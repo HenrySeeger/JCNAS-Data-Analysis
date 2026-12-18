@@ -924,7 +924,7 @@ if (st.session_state.automatically_update_graph_toggle or st.session_state.manua
 
     case "Line Chart":
       line_colors = interpret_colors(line_colors, len(st.session_state.y_groups_dict), line_colors_entry_type)
-      r2_text = ("R² Values" if r_square_toggle else "") + (" and " if r_square_toggle and trend_line_equation else "") + ("Trendline Equations") + ":"
+      r2_text = ("R² Values" if r_square_toggle else "") + (" and " if r_square_toggle and trend_line_equation else "") + ("Trendline Equations" if trend_line_equation else "") + ":"
 
       for i, group_name in enumerate(st.session_state.y_groups_dict.keys()):
         line_kwargs = {"color" : line_colors[i], "marker" : "" if line_markers == [] else line_markers[i % len(line_markers)], "linestyle" : None if line_styles == [] else line_styles[i % len(line_styles)]}
