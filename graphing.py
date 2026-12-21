@@ -182,20 +182,19 @@ if st.session_state.GraphTypeSelect != "Select a Graph Type":
               return str(year)
             match st.session_state.x_groups:
               case "Yearly":
-                current_x_options = range(start_date.year, end_date.year + 1, 1)
+                current_x_options = list({val.year for val in x_col if not pd.isna(val)})
               
               case "Quarterly":
-                def quarter_num(month):
-                  return (month - 1) // 3 + 1
-                current_x_options = [(pd.Timestamp(f"{start_date.year + i // 4}/{(i % 4) * 3 + 1}/1"), pd.Timestamp(f"{start_date.year + i // 4}/{(i % 4 + 1) * 3}/{pd.Timestamp(f"2000/{(i % 4 + 1) * 3}/1").days_in_month}") + pd.Timedelta(value = 8.64 * 10**13 - 1, unit = "nanoseconds")) for i in range(quarter_num(start_date.month) - 1, (end_date.year - start_date.year) * 4 + quarter_num(end_date.month))]
+                current_x_options = list({(pd.Timestamp(f"{val.year}/{(val.month - 1) // 3 * 3 + 1}/1"), pd.Timestamp(f"{val.year}/{((val.month - 1) // 3 + 1) * 3}/{pd.Timestamp(f"2000/{((val.month - 1) // 3 + 1) * 3}/1").days_in_month}") + pd.Timedelta(value = 8.64 * 10**13 - 1, unit = "nanoseconds")) for val in x_col if not pd.isna(val)})
                 def current_x_group_items_format(dates):
                   quarter_months_lookup_table = {1 : "Jan-Mar", 2: "Apr-Jun", 3 : "Jul-Sep", 4 : "Oct-Dec"}
                   return f"{dates[0].year} {quarter_months_lookup_table[dates[1].month / 3]}"
               
-              case "Monthly":                                                                                                                                                                                                                                # 1 day - 1 nanosecond
-                current_x_options = [(pd.Timestamp(f"{start_date.year + i // 12}/{i % 12 + 1}/1"), pd.Timestamp(f"{start_date.year + i // 12}/{i % 12 + 1}/{pd.Timestamp(f"{start_date.year + i // 12}/{i % 12 + 1}/1").days_in_month}") + pd.Timedelta(value = 8.64 * 10**13 - 1, unit = "nanoseconds")) for i in range(start_date.month - 1, (end_date.year - start_date.year) * 12 + end_date.month)]
+              case "Monthly":
+                current_x_options = list({(pd.Timestamp(f"{val.year}/{val.month}/1"), pd.Timestamp(f"{val.year}/{val.month}/{pd.Timestamp(f"{val.year}/{val.month}/1").days_in_month}") + pd.Timedelta(value = 8.64 * 10**13 - 1, unit = "nanoseconds")) for val in x_col if not pd.isna(val)})
                 def current_x_group_items_format(dates):
                   return f"{dates[0].year}-{str(dates[0].month).zfill(2)}"
+            current_x_options.sort()
             st.multiselect(label = "current_x_group_items", disabled = x_col_name == "No Variable Selected" or len(st.session_state.x_groups) == 0, key = "current_x_group_items", options = current_x_options, label_visibility = "collapsed", format_func = current_x_group_items_format)
 
         case pd.StringDtype:
@@ -379,7 +378,6 @@ if st.session_state.GraphTypeSelect != "Select a Graph Type":
         st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px;'>Groups:</div>", unsafe_allow_html = True)
       with col2:
         def y_groups_change():
-          # st.session_state.y_groups_dict = {key : st.session_state.y_groups_dict[key] if key in st.session_state.y_groups_dict.keys() else [] for key in st.session_state.y_groups}
           st.session_state.y_groups_dict = {key : st.session_state.y_groups_dict[key] if key in st.session_state.y_groups_dict.keys() else ["No Variable Selected", []] for key in st.session_state.y_groups}
           if st.session_state.current_y_group not in st.session_state.y_groups_dict:
             st.session_state.current_y_group = None
@@ -391,8 +389,6 @@ if st.session_state.GraphTypeSelect != "Select a Graph Type":
         st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px;'>Current Group:</div>", unsafe_allow_html = True)
       with col2:
         def current_y_group_change():
-          # st.session_state.current_y_group_items = st.session_state.y_groups_dict[st.session_state.current_y_group]
-          # st.session_state.y_col_name_select = st.session_state.y_groups_dict[st.session_state.current_y_group]
           if st.session_state.current_y_group != None:
             st.session_state.y_col_name_select = st.session_state.y_groups_dict[st.session_state.current_y_group][0]
             st.session_state.current_y_group_items = st.session_state.y_groups_dict[st.session_state.current_y_group][1]
@@ -441,21 +437,20 @@ if st.session_state.GraphTypeSelect != "Select a Graph Type":
                 return str(year)
               match st.session_state.date_groups:
                 case "Yearly":
-                  current_y_options = range(start_date.year, end_date.year + 1, 1)
+                  current_y_options = list({val.year for val in y_col if not pd.isna(val)})
                 case "Quarterly":
-                  def quarter_num(month):
-                    return (month - 1) // 3 + 1
-                  current_y_options = [(pd.Timestamp(f"{start_date.year + i // 4}/{(i % 4) * 3 + 1}/1"), pd.Timestamp(f"{start_date.year + i // 4}/{(i % 4 + 1) * 3}/{pd.Timestamp(f"2000/{(i % 4 + 1) * 3}/1").days_in_month}") + pd.Timedelta(value = 8.64 * 10**13 - 1, unit = "nanoseconds")) for i in range(quarter_num(start_date.month) - 1, (end_date.year - start_date.year) * 4 + quarter_num(end_date.month))]
+                  current_y_options = list({(pd.Timestamp(f"{val.year}/{(val.month - 1) // 3 * 3 + 1}/1"), pd.Timestamp(f"{val.year}/{((val.month - 1) // 3 + 1) * 3}/{pd.Timestamp(f"2000/{((val.month - 1) // 3 + 1) * 3}/1").days_in_month}") + pd.Timedelta(value = 8.64 * 10**13 - 1, unit = "nanoseconds")) for val in y_col if not pd.isna(val)})
                   def current_y_group_items_format(dates):
                     quarter_months_lookup_table = {1 : "Jan-Mar", 2: "Apr-Jun", 3 : "Jul-Sep", 4 : "Oct-Dec"}
                     return f"{dates[0].year} {quarter_months_lookup_table[dates[1].month / 3]}"
                 case "Monthly":                                                                                                                                                                                                                                # 1 day - 1 nanosecond
-                  current_y_options = [(pd.Timestamp(f"{start_date.year + i // 12}/{i % 12 + 1}/1"), pd.Timestamp(f"{start_date.year + i // 12}/{i % 12 + 1}/{pd.Timestamp(f"{start_date.year + i // 12}/{i % 12 + 1}/1").days_in_month}") + pd.Timedelta(value = 8.64 * 10**13 - 1, unit = "nanoseconds")) for i in range(start_date.month - 1, (end_date.year - start_date.year) * 12 + end_date.month)]
+                  current_x_options = list({(pd.Timestamp(f"{val.year}/{val.month}/1"), pd.Timestamp(f"{val.year}/{val.month}/{pd.Timestamp(f"{val.year}/{val.month}/1").days_in_month}") + pd.Timedelta(value = 8.64 * 10**13 - 1, unit = "nanoseconds")) for val in y_col if not pd.isna(val)})
                   def current_y_group_items_format(dates):
                     return f"{dates[0].year}-{str(dates[0].month).zfill(2)}"
+              current_y_options.sort()
+
               def current_y_group_items_change():
                 if st.session_state.current_y_group in st.session_state.y_groups_dict.keys():
-                  # st.session_state.y_groups_dict[st.session_state.current_y_group] = [y_col_name] + list(set(st.session_state.current_y_group_items))
                   st.session_state.y_groups_dict[st.session_state.current_y_group] = [y_col_name, st.session_state.current_y_group_items]
               st.multiselect(label = "current_y_group_items", disabled = y_col_name == "No Variable Selected" or len(st.session_state.date_groups) == 0, key = "current_y_group_items", options = current_y_options, label_visibility = "collapsed", format_func = current_y_group_items_format, on_change = current_y_group_items_change)
 
@@ -494,9 +489,6 @@ if st.session_state.GraphTypeSelect != "Select a Graph Type":
           st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px;'>Group Items:</div>", unsafe_allow_html = True)
         with col2:
           st.multiselect(label = "placeholder", disabled = True, options = [], label_visibility = "collapsed")
-      # st.text(st.session_state.y_groups_dict)
-      # if st.button(label = "button"):
-      #   st.text(st.session_state.y_groups_dict)
 
   #* Figure Layout
   with st.expander(label = "Figure Layout"):
@@ -760,7 +752,7 @@ if st.session_state.GraphTypeSelect == "Pie Chart":
       wedge_width = st.number_input(label = "wedge_width", value = 1., min_value = 0.0, step = 0.01, max_value = 1.0, label_visibility = "collapsed")
 
     #* Label Font Size
-    col1, col2 = st.columns([2.5, 9.5])
+    col1, col2, col3 = st.columns([2.5, 2.5, 7])
     with col1:
       st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px;'>Label: Font Size:</div>", unsafe_allow_html = True)
     with col2:
@@ -848,7 +840,7 @@ def plt_formatting(fig):
 
 #* Automatically vs Manually Update Graph
 col1, col2, col3 = st.columns([3.1, 0.8, 8.1], gap = None)
-with col2: # Weird outline (2, 1, 3) is because col_1 and col_3 need col_2's status
+with col2: # Weird outline (2, 1, 3) is because col1 and col3 need col2's status
   st.toggle(label = "automatically_update_graph", value = True, key = "automatically_update_graph_toggle", label_visibility = "collapsed")
 with col1:
   st.button(label = "Manually Update Graph", key = "manually_update_graph", disabled = st.session_state.automatically_update_graph_toggle)
@@ -856,8 +848,8 @@ with col3:
   st.markdown(f"<div style='padding-top: 9.5px; text-align: left; padding-left: 0px;{"" if st.session_state.automatically_update_graph_toggle else " color: rgb(100, 100, 100);"})'>Automatically Update Graph</div>", unsafe_allow_html = True)
 
 #* Graphing
-#         Graph should be automatically updated                update graph button pushed                            graph type selected                                  x column selected                                        at least one x group has a value (string, list)                                          x col is a date and a date grouping object has been chosen
-if (st.session_state.automatically_update_graph_toggle or st.session_state.manually_update_graph) and st.session_state.GraphTypeSelect != "Select a Graph Type" and x_col_name != "No Variable Selected" and (len([i2 for i in st.session_state.x_groups_dict.values() for i2 in i if i2 != ""]) > 0 or (x_col.dtype == np.dtype("datetime64[us]") and len(st.session_state.current_x_group_items) > 0)) and (True if st.session_state.GraphTypeSelect not in ["Line Chart"] else ({vals[0] != "No Variable Selected" for vals in st.session_state.y_groups_dict.values()} == {True} and True in [len(vals[1]) > 0 for vals in st.session_state.y_groups_dict.values()])): #! Make sure to include conditional len(y_groups)
+#         Graph is being automatically updated                 update graph button pushed                            graph type selected                                  x column selected                                        at least one x group has a value (string, list)                                          x col is a date and a date grouping object has been chosen                                    Graph type isn't a line chart                      If it is a line chart:    All y_groups must have a variable (can't be "No Variable Selected")                                       At least one y_group has at least one value chosen
+if (st.session_state.automatically_update_graph_toggle or st.session_state.manually_update_graph) and st.session_state.GraphTypeSelect != "Select a Graph Type" and x_col_name != "No Variable Selected" and (len([i2 for i in st.session_state.x_groups_dict.values() for i2 in i if i2 != ""]) > 0 or (x_col.dtype == np.dtype("datetime64[us]") and len(st.session_state.current_x_group_items) > 0)) and (True if st.session_state.GraphTypeSelect not in ["Line Chart"] else ({vals[0] != "No Variable Selected" for vals in st.session_state.y_groups_dict.values()} == {True} and True in [len(vals[1]) > 0 for vals in st.session_state.y_groups_dict.values()])):
   fig, ax = plt.subplots(1, 1, figsize = (figure_width, figure_height))
 
   ax.set_title(label = textwrap.fill(figure_title, width = max(len(figure_title), 1) if figure_title_width == None else figure_title_width))
@@ -895,7 +887,7 @@ if (st.session_state.automatically_update_graph_toggle or st.session_state.manua
 
     case "Pie Chart":
       def pie_group_sizes():
-        pie_kwargs = {"x" : [], "labels" : st.session_state.x_groups_dict, "colors" : interpret_colors(wedge_fill_colors, len(st.session_state.x_groups_dict), wedge_fill_colors_entry_type)}
+        pie_kwargs = {"x" : [], "labels" : [], "colors" : interpret_colors(wedge_fill_colors, len(st.session_state.x_groups_dict), wedge_fill_colors_entry_type)}
         match type(st.session_state.data_objects[data_object_indices[0]].key_owner(x_col_name)[0].dtypes[x_col_name]):
           case np.dtypes.ObjectDType:
             pie_kwargs["x"] = [len([col for col in x_col if len(group & set(col)) > 0]) for group in st.session_state.x_groups_dict.values()]
@@ -908,16 +900,17 @@ if (st.session_state.automatically_update_graph_toggle or st.session_state.manua
               case "Yearly":
                 pie_kwargs["x"] = [sum((pd.Timestamp(f"{year}/1/1") <= x_col) & (x_col < pd.Timestamp(f"{year + 1}/1/1"))) for year in st.session_state.current_x_group_items]
                 pie_kwargs["labels"] = [f"{year}{"\n" if pie_percent_label or pie_number_label else ""}{f"{pie_kwargs["x"][i] / sum(pie_kwargs["x"]) * 100:.1f}" + "%" if pie_percent_label else ""}{" " if pie_percent_label and pie_number_label else ""}{"(" + f"{pie_kwargs["x"][i]:,}" + ")" if pie_number_label else ""}" for i, year in enumerate(st.session_state.current_x_group_items)]
-              case "Quarterly": #! Add percent and number
+              case "Quarterly":
                 pie_kwargs["x"] = [sum((bounds[0] <= x_col) & (x_col <= bounds[1])) for bounds in st.session_state.current_x_group_items]
                 quarter_months_lookup_table = {1 : "Jan-Mar", 2: "Apr-Jun", 3 : "Jul-Sep", 4 : "Oct-Dec"}
-                pie_kwargs["labels"] = [f"{dates[0].year} {quarter_months_lookup_table[dates[1].month / 3]}" for dates in st.session_state.current_x_group_items]
-              case "Monthly": #! Add percent and number
+                pie_kwargs["labels"] = [f"{dates[0].year} {quarter_months_lookup_table[dates[1].month / 3]}{"\n" if pie_percent_label or pie_number_label else ""}{f"{pie_kwargs["x"][i] / sum(pie_kwargs["x"]) * 100:.1f}" + "%" if pie_percent_label else ""}{" " if pie_percent_label and pie_number_label else ""}{"(" + f"{pie_kwargs["x"][i]:,}" + ")" if pie_number_label else ""}" for dates in st.session_state.current_x_group_items]
+              case "Monthly":
                 pie_kwargs["x"] = [sum((bounds[0] <= x_col) & (x_col <= bounds[1])) for bounds in st.session_state.current_x_group_items]
-                pie_kwargs["labels"] = [f"{dates[0].year}-{str(dates[0].month).zfill(2)}" for dates in st.session_state.current_x_group_items]
+                pie_kwargs["labels"] = [f"{dates[0].year}-{str(dates[0].month).zfill(2)}{"\n" if pie_percent_label or pie_number_label else ""}{f"{pie_kwargs["x"][i] / sum(pie_kwargs["x"]) * 100:.1f}" + "%" if pie_percent_label else ""}{" " if pie_percent_label and pie_number_label else ""}{"(" + f"{pie_kwargs["x"][i]:,}" + ")" if pie_number_label else ""}" for dates in st.session_state.current_x_group_items]
             pie_kwargs["colors"] = interpret_colors(wedge_fill_colors, len(st.session_state.current_x_group_items), wedge_fill_colors_entry_type)
-          case np.dtypes.Int64DType: #! Add percent and number
+          case np.dtypes.Int64DType:
             pie_kwargs["x"] = [sum([sum((bounds[0] <= x_col) & (x_col < bounds[1])) for bounds in group]) for group in st.session_state.x_groups_dict.values()]
+            pie_kwargs["labels"] = [f"{name}{"\n" if pie_percent_label or pie_number_label else ""}{f"{pie_kwargs["x"][i] / sum(pie_kwargs["x"]) * 100:.1f}" + "%" if pie_percent_label else ""}{" " if pie_percent_label and pie_number_label else ""}{"(" + f"{pie_kwargs["x"][i]:,}" + ")" if pie_number_label else ""}" for i, name in enumerate(st.session_state.x_groups_dict.keys())]
         return pie_kwargs
 
       ax.pie(**pie_group_sizes(), wedgeprops = {"width" : wedge_width}, textprops = {"fontsize" : pie_label_font_size}, startangle = wedge_starting_angle, counterclock = pie_rotation == "Counterclockwise")
@@ -1079,7 +1072,7 @@ if (st.session_state.automatically_update_graph_toggle or st.session_state.manua
       ax.set_axisbelow(True)
 
   #* Trendline R Squared Values And Equations
-  if (trend_line_toggle and (r_square_toggle or trend_line_equation)):
+  if (st.session_state.GraphTypeSelect == "Line Chart" and trend_line_toggle and (r_square_toggle or trend_line_equation)):
     plt.figtext(x = 0.13, y = 0, s = r2_text, ha = "left", va = "top")
 
   #* Legend
