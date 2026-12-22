@@ -20,12 +20,25 @@ with st.expander(label = "Upload Datasets", expanded = True):
     if (st.session_state.applications_entry is not None and st.session_state.responses_entry is not None):
       st.session_state.applications_entry.seek(0)
       st.session_state.responses_entry.seek(0)
-      st.session_state.master_data = d.DataObject("Master", pd.read_csv(st.session_state.applications_entry), pd.read_csv(st.session_state.responses_entry))
+      
+      match st.session_state.applications_entry.type:
+        case "text/csv":
+          applications_df = pd.read_csv(st.session_state.applications_entry)
+        case "application/json":
+          applications_df = pd.read_json(st.session_state.applications_entry)
+
+      match st.session_state.responses_entry.type:
+        case "text/csv":
+          responses_df = pd.read_csv(st.session_state.responses_entry)
+        case "application/json":
+          responses_df = pd.read_json(st.session_state.responses_entry)
+
+      st.session_state.master_data = d.DataObject("Master", applications_df, responses_df)
     else:
       st.session_state.master_data = None
   
   if "applications_entry" not in st.session_state or st.session_state.applications_entry is None:
-    st.session_state.applications_entry = st.file_uploader(label = "Upload the applications dataset", max_upload_size = 2000) 
+    st.session_state.applications_entry = st.file_uploader(label = "Upload the applications dataset", type = ["csv", "json"], max_upload_size = 2000) 
     if st.session_state.applications_entry is not None:
       master_data_uploaders_on_change()
       st.rerun()
@@ -40,7 +53,7 @@ with st.expander(label = "Upload Datasets", expanded = True):
         st.rerun()
 
   if "responses_entry" not in st.session_state or st.session_state.responses_entry is None:
-    st.session_state.responses_entry = st.file_uploader(label = "Upload the responses dataset", max_upload_size = 2000)
+    st.session_state.responses_entry = st.file_uploader(label = "Upload the responses dataset", type = ["csv", "json"], max_upload_size = 2000)
     if st.session_state.responses_entry is not None:
       master_data_uploaders_on_change()
       st.rerun()
