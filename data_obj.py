@@ -38,7 +38,12 @@ with st.expander(label = "Upload Datasets", expanded = True):
       st.session_state.master_data = None
   
   if "applications_entry" not in st.session_state or st.session_state.applications_entry is None:
-    st.session_state.applications_entry = st.file_uploader(label = "Upload the applications dataset", type = ["csv", "json"], max_upload_size = 2000) 
+    col1, col2 = st.columns([3, 9], gap = None)
+    with col1:
+      st.markdown(f"<div style='padding-top: 20px; padding-right: 15px; text-align: right'>Applications Dataset:</div>", unsafe_allow_html = True)
+    with col2:
+      st.session_state.applications_entry = st.file_uploader(label = "Upload the applications dataset", type = ["csv", "json"], max_upload_size = 2000, label_visibility = "collapsed") 
+    
     if st.session_state.applications_entry is not None:
       master_data_uploaders_on_change()
       st.rerun()
@@ -53,7 +58,11 @@ with st.expander(label = "Upload Datasets", expanded = True):
         st.rerun()
 
   if "responses_entry" not in st.session_state or st.session_state.responses_entry is None:
-    st.session_state.responses_entry = st.file_uploader(label = "Upload the responses dataset", type = ["csv", "json"], max_upload_size = 2000)
+    col1, col2 = st.columns([3, 9], gap = None)
+    with col1:
+      st.markdown(f"<div style='padding-top: 20px; padding-right: 15px; text-align: right'>Responses Dataset:</div>", unsafe_allow_html = True)
+    with col2:
+      st.session_state.responses_entry = st.file_uploader(label = "Upload the responses dataset", type = ["csv", "json"], label_visibility = "collapsed", max_upload_size = 2000)
     if st.session_state.responses_entry is not None:
       master_data_uploaders_on_change()
       st.rerun()
@@ -126,7 +135,11 @@ def jcnas_to_osbg(coords):
   return lat, lon
 
 with st.expander(label = "Create a Data Object"):
-  creation_name_input = st.text_input(label = "Name", key = "DataObjectName", placeholder = "Enter data object name", disabled = st.session_state.applications_entry is None or st.session_state.responses_entry is None)
+  col1, col2 = st.columns([1.25, 10.25], gap = None)
+  with col1:
+    st.markdown(f"<div style='padding-top: 7px; padding-right: 15px; text-align: right'>Name:</div>", unsafe_allow_html = True)
+  with col2:
+    creation_name_input = st.text_input(label = "Name", key = "DataObjectName", placeholder = "Enter data object name", disabled = st.session_state.applications_entry is None or st.session_state.responses_entry is None, label_visibility = "collapsed")
   
   # Creates a new DataObject with deep copies of the the master DataObject's datasets if the provided name isn't already being used.
   def creation_button_on_click():
@@ -141,17 +154,27 @@ with st.expander(label = "Create a Data Object"):
 with st.expander(label = "Manage Data Objects"):
   def data_manager_formatting(data):
     return data if type(data) == str else st.session_state.data_objects[data].name
-  data_manager_data_object_index = st.selectbox(label = "Select a data object",
-                                                options = ["No Selection"] + list(range(len(st.session_state.data_objects))),
-                                                key = "DataManagerDataObjectSelector",
-                                                format_func = data_manager_formatting,
-                                                disabled = len(st.session_state.data_objects) == 0)
+  col1, col2 = st.columns([3, 9], gap = None)
+  with col1:
+    st.markdown(f"<div style='padding-top: 7px; padding-right: 15px; text-align: right'>Select a Data Object:</div>", unsafe_allow_html = True)
+  with col2:
+    data_manager_data_object_index = st.selectbox(label = "Select a data object",
+                                                  options = ["No Selection"] + list(range(len(st.session_state.data_objects))),
+                                                  key = "DataManagerDataObjectSelector",
+                                                  format_func = data_manager_formatting,
+                                                  disabled = len(st.session_state.data_objects) == 0,
+                                                  label_visibility = "collapsed")
   data_manager_data_object = data_manager_data_object_index if type(data_manager_data_object_index) == str else st.session_state.data_objects[data_manager_data_object_index]
   
-  data_manager_options = st.selectbox(label = "Manage Options",
-                                      options = ["No Selection", "Delete", "Reset", "Rename"],
-                                      key = "DataManagerOptions",
-                                      disabled = len(st.session_state.data_objects) == 0 or data_manager_data_object == "No Selection")
+  col1, col2 = st.columns([3, 9], gap = None)
+  with col1:
+    st.markdown(f"<div style='padding-top: 7px; padding-right: 15px; text-align: right'>Manage Options:</div>", unsafe_allow_html = True)
+  with col2:
+    data_manager_options = st.selectbox(label = "Manage Options",
+                                        options = ["No Selection", "Delete", "Reset", "Rename"],
+                                        key = "DataManagerOptions",
+                                        disabled = len(st.session_state.data_objects) == 0 or data_manager_data_object == "No Selection",
+                                        label_visibility = "collapsed")
   
   if data_manager_data_object != "No Selection":
     match data_manager_options:
@@ -211,10 +234,15 @@ with st.expander(label = "View Datasets"):
     return data if type(data) == str else data["name"]
   
   if st.session_state.master_data is not None:
-    data_viewer_selection = st.selectbox(label = "Select a dataset to view",
-                                         options = ["No Selection"] + [data for obj in st.session_state.data_objects + [st.session_state.master_data] for data in [{"name" : f"{obj.name}: applications", "data" : obj.applications}, {"name" : f"{obj.name}: responses", "data" : obj.responses}]],
-                                         format_func = data_viewer_formatting, key = "DataViewerSelecter",
-                                         disabled = st.session_state.applications_entry is None and st.session_state.responses_entry is None)
+    col1, col2 = st.columns([3, 9], gap = None)
+    with col1:
+      st.markdown(f"<div style='padding-top: 7px; padding-right: 15px; text-align: right'>Select a data object:</div>", unsafe_allow_html = True)
+    with col2:
+      data_viewer_selection = st.selectbox(label = "Select a dataset to view",
+                                           options = ["No Selection"] + [data for obj in st.session_state.data_objects + [st.session_state.master_data] for data in [{"name" : f"{obj.name}: applications", "data" : obj.applications}, {"name" : f"{obj.name}: responses", "data" : obj.responses}]],
+                                           format_func = data_viewer_formatting, key = "DataViewerSelecter",
+                                           disabled = st.session_state.applications_entry is None and st.session_state.responses_entry is None,
+                                           label_visibility = "collapsed")
     if data_viewer_selection != "No Selection":
       st.dataframe(data_viewer_selection["data"])
   else:
