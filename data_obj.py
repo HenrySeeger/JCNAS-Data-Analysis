@@ -11,6 +11,9 @@ st.session_state.setdefault("data_objects", [])
 
 OSGB36_to_WGS84_transformer = Transformer.from_crs("EPSG:27700", "EPSG:4326", always_xy = True) # OSGB -> lat/long
 
+def gray_text(disabled = False):
+  return "color: rgb(150, 150, 150);" if disabled else ""
+
 st.header("Managing Data Objects")
 
 with st.expander(label = "Upload Datasets", expanded = True):
@@ -137,7 +140,7 @@ def jcnas_to_osbg(coords):
 with st.expander(label = "Create a Data Object"):
   col1, col2 = st.columns([1.25, 10.25], gap = None)
   with col1:
-    st.markdown(f"<div style='padding-top: 7px; padding-right: 15px; text-align: right'>Name:</div>", unsafe_allow_html = True)
+    st.markdown(f"<div style='padding-top: 7px; padding-right: 15px; text-align: right'; {gray_text(st.session_state.applications_entry is None or st.session_state.responses_entry is None)}>Name:</div>", unsafe_allow_html = True)
   with col2:
     creation_name_input = st.text_input(label = "Name", key = "DataObjectName", placeholder = "Enter data object name", disabled = st.session_state.applications_entry is None or st.session_state.responses_entry is None, label_visibility = "collapsed")
   
@@ -156,7 +159,7 @@ with st.expander(label = "Manage Data Objects"):
     return data if type(data) == str else st.session_state.data_objects[data].name
   col1, col2 = st.columns([3, 9], gap = None)
   with col1:
-    st.markdown(f"<div style='padding-top: 7px; padding-right: 15px; text-align: right'>Select a Data Object:</div>", unsafe_allow_html = True)
+    st.markdown(f"<div style='padding-top: 7px; padding-right: 15px; text-align: right; {gray_text(len(st.session_state.data_objects) == 0)}'>Select a Data Object:</div>", unsafe_allow_html = True)
   with col2:
     data_manager_data_object_index = st.selectbox(label = "Select a data object",
                                                   options = ["No Selection"] + list(range(len(st.session_state.data_objects))),
@@ -168,7 +171,7 @@ with st.expander(label = "Manage Data Objects"):
   
   col1, col2 = st.columns([3, 9], gap = None)
   with col1:
-    st.markdown(f"<div style='padding-top: 7px; padding-right: 15px; text-align: right'>Manage Options:</div>", unsafe_allow_html = True)
+    st.markdown(f"<div style='padding-top: 7px; padding-right: 15px; text-align: right; {gray_text(len(st.session_state.data_objects) == 0 or data_manager_data_object == "No Selection",)}'>Manage Options:</div>", unsafe_allow_html = True)
   with col2:
     data_manager_options = st.selectbox(label = "Manage Options",
                                         options = ["No Selection", "Delete", "Reset", "Rename"],
@@ -236,7 +239,7 @@ with st.expander(label = "View Datasets"):
   if st.session_state.master_data is not None:
     col1, col2 = st.columns([3, 9], gap = None)
     with col1:
-      st.markdown(f"<div style='padding-top: 7px; padding-right: 15px; text-align: right'>Select a data object:</div>", unsafe_allow_html = True)
+      st.markdown(f"<div style='padding-top: 7px; padding-right: 15px; text-align: right; {gray_text(st.session_state.applications_entry is None and st.session_state.responses_entry is None)}'>Select a data object:</div>", unsafe_allow_html = True)
     with col2:
       data_viewer_selection = st.selectbox(label = "Select a dataset to view",
                                            options = ["No Selection"] + [data for obj in st.session_state.data_objects + [st.session_state.master_data] for data in [{"name" : f"{obj.name}: applications", "data" : obj.applications}, {"name" : f"{obj.name}: responses", "data" : obj.responses}]],

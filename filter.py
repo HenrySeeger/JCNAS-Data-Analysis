@@ -11,6 +11,9 @@ st.session_state.setdefault("data_objects", [])
 st.session_state.setdefault("filter_state", None)
 st.session_state.setdefault("ReplaceNoneToggle", False)
 
+def gray_text(disabled = False):
+  return "color: rgb(150, 150, 150);" if disabled else ""
+
 st.header("Filtering, Replacing, & Merging")
 
 #* Action DataObject Selection
@@ -27,7 +30,7 @@ with st.expander(label = "Cleaning and Filtering"):
   #* Data Object Column Selector
   col1, col2, col3 = st.columns([2.62, 6.74, 1.64])
   with col1:
-    st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px;'>Select a Column:</div>", unsafe_allow_html = True)
+    st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px; {gray_text(action_data_object_index == "Select a Data Object")}'>Select a Column:</div>", unsafe_allow_html = True)
   with col2:
     options = ["Select a Column"] + ([] if action_data_object_index == "Select a Data Object" else sorted(set(list(st.session_state.data_objects[action_data_object_index].applications.keys()) + list(st.session_state.data_objects[action_data_object_index].responses.keys()))))
     cleaning_col_name = st.selectbox(label = "Select a Column", options = options, label_visibility = "collapsed", key = "CleaningColumn", disabled = action_data_object_index == "Select a Data Object")
@@ -289,7 +292,7 @@ with st.expander(label = "Replacing"):
   #* Data Object Column Selector
   col1, col2, col3 = st.columns([2.62, 6.74, 1.64])
   with col1:
-    st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px;'>Select a Column:</div>", unsafe_allow_html = True)
+    st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px; {gray_text(action_data_object_index == "Select a Data Object")}'>Select a Column:</div>", unsafe_allow_html = True)
   with col2: #! Convert to producing the column, format as column title, create a col_name var
     options = ["Select a Column"] + ([] if action_data_object_index == "Select a Data Object" else sorted(set(list(st.session_state.data_objects[action_data_object_index].applications.keys()) + list(st.session_state.data_objects[action_data_object_index].responses.keys()))))
     replace_col_name = st.selectbox(label = "Select a Column", options = options, label_visibility = "collapsed", key = "ReplaceColumn", disabled = action_data_object_index == "Select a Data Object")
@@ -323,7 +326,7 @@ with st.expander(label = "Replacing"):
           options.remove(np.nan)
         col1, col2 = st.columns([4, 8], gap = None)
         with col1:
-          st.markdown(f"<div style='padding-top: 7px; padding-right: 15px; text-align: right; {"color: rgb(100, 100, 100);" if st.session_state.ReplaceNoneToggle else ""}'>List Text to be Replaced:</div>", unsafe_allow_html = True)
+          st.markdown(f"<div style='padding-top: 7px; padding-right: 15px; text-align: right; {gray_text(st.session_state.ReplaceNoneToggle)}'>List Text to be Replaced:</div>", unsafe_allow_html = True)
           st.markdown(f"<div style='padding-top: 30px; padding-right: 15px; text-align: right;'>List New Text:</div>", unsafe_allow_html = True)
         with col2:
           string_selections_target = st.multiselect(label = "List Text to be Replaced:", disabled = st.session_state.ReplaceNoneToggle, options = standard_replace_table[cleaning_col_name] if cleaning_col_name in standard_replace_table.keys() else (options if len(options) <= 30 else None), accept_new_options = len(options) > 30, key = "ReplaceStringSelectionsTarget", label_visibility = "collapsed")
@@ -354,8 +357,8 @@ with st.expander(label = "Replacing"):
         if replace_int_tabs == "Select Bounds":
           col1, col2, col3, col4 = st.columns([1, 2.5, 1, 2.5], gap = None)
           with col1:
-            st.markdown(f"<div style='padding-top: 9.5px; {"color: rgb(100, 100, 100);" if st.session_state.ReplaceNoneToggle else ""}'>Lower Bound</div>", unsafe_allow_html = True) #Remove|<span style = 'color: red;'><u>Replace</u></span>
-            st.markdown(f"<div style='padding-top: 30px; {"color: rgb(100, 100, 100);" if st.session_state.ReplaceNoneToggle else ""}'>Upper Bound</div>", unsafe_allow_html = True)
+            st.markdown(f"<div style='padding-top: 9.5px; {gray_text(st.session_state.ReplaceNoneToggle)}'>Lower Bound</div>", unsafe_allow_html = True) #Remove|<span style = 'color: red;'><u>Replace</u></span>
+            st.markdown(f"<div style='padding-top: 30px; {gray_text(st.session_state.ReplaceNoneToggle)}'>Upper Bound</div>", unsafe_allow_html = True)
           with col2:
             int_lower_bound = st.number_input(label = "Lower Bound", step = 1, disabled = st.session_state.ReplaceNoneToggle, label_visibility = "collapsed", key = "ReplaceIntLowerBound", width = 200, value = None)
             int_upper_bound = st.number_input(label = "Upper Bound", step = 1, disabled = st.session_state.ReplaceNoneToggle, label_visibility = "collapsed", key = "ReplaceIntUpperBound", width = 200, value = None)
@@ -389,7 +392,7 @@ with st.expander(label = "Replacing"):
         elif replace_int_tabs == "Individual Values":
           col1, col2 = st.columns([4, 8], gap = None)
           with col1:
-            st.markdown(f"<div style='padding-top: 7px; padding-right: 15px; text-align: right; {"color: rgb(100, 100, 100);" if st.session_state.ReplaceNoneToggle else ""}'>List Integers to be Replaced:</div>", unsafe_allow_html = True)
+            st.markdown(f"<div style='padding-top: 7px; padding-right: 15px; text-align: right; {gray_text(st.session_state.ReplaceNoneToggle)}'>List Integers to be Replaced:</div>", unsafe_allow_html = True)
             st.markdown(f"<div style='padding-top: 30px; padding-right: 15px; text-align: right;'>List New Integers:</div>", unsafe_allow_html = True)
           with col2:
             int_selections_target = st.multiselect(label = f"List Integers to be Replaced:", disabled = st.session_state.ReplaceNoneToggle, options = None, accept_new_options = True, key = "ReplaceIntSelectionsTarget", label_visibility = "collapsed")
@@ -451,8 +454,8 @@ with st.expander(label = "Replacing"):
         if date_tabs == "Select Date Bounds":
           col1, col2, col3, col4 = st.columns([1, 2.5, 1, 2.5], gap = None)
           with col1:
-            st.markdown(f"<div style='padding-top: 9.5px; color: rgb({"100, 100, 100" if st.session_state.ReplaceNoneToggle else "255, 255, 255"});'>Earlier Date</div>", unsafe_allow_html = True)
-            st.markdown(f"<div style='padding-top: 30px; color: rgb({"100, 100, 100" if st.session_state.ReplaceNoneToggle else "255, 255, 255"});'>Later Date</div>", unsafe_allow_html = True)
+            st.markdown(f"<div style='padding-top: 9.5px; {gray_text(st.session_state.ReplaceNoneToggle)}'>Earlier Date</div>", unsafe_allow_html = True)
+            st.markdown(f"<div style='padding-top: 30px; {gray_text(st.session_state.ReplaceNoneToggle)}'>Later Date</div>", unsafe_allow_html = True)
           with col2:
             date_earlier_bound = st.date_input(label = "Earlier Date", label_visibility = "collapsed", disabled = st.session_state.ReplaceNoneToggle, key = "ReplaceDateEarlierBound", width = 200, value = None)
             date_later_bound = st.date_input(label = "Later Date", label_visibility = "collapsed", disabled = st.session_state.ReplaceNoneToggle, key = "ReplaceDateLaterBound", width = 200, value = None)
@@ -487,7 +490,7 @@ with st.expander(label = "Replacing"):
         elif date_tabs == "Individual Dates":
           col1, col2 = st.columns([4, 8], gap = None)
           with col1:
-            st.markdown(f"<div style='padding-top: 7px; padding-right: 15px; text-align: right; {"color: rgb(100, 100, 100);" if st.session_state.ReplaceNoneToggle else ""}'>List Dates to be Replaced:</div>", unsafe_allow_html = True)
+            st.markdown(f"<div style='padding-top: 7px; padding-right: 15px; text-align: right; {gray_text(st.session_state.ReplaceNoneToggle)}'>List Dates to be Replaced:</div>", unsafe_allow_html = True)
             st.markdown(f"<div style='padding-top: 30px; padding-right: 15px; text-align: right;'>List New Dates:</div>", unsafe_allow_html = True)
           with col2:
             date_selections_target = st.multiselect(label = f"List Dates to be Replaced:", disabled = st.session_state.ReplaceNoneToggle, options = None, accept_new_options = True, key = "ReplaceDateSelectionsTarget", label_visibility = "collapsed")
@@ -534,7 +537,7 @@ with st.expander(label = "View Datasets"):
   if st.session_state.master_data is not None:
     col1, col2 = st.columns([3.25, 8.75], gap = None)
     with col1:
-      st.markdown(f"<div style='padding-top: 7px; padding-right: 15px; text-align: right; {"color: rgb(100, 100, 100);" if st.session_state.applications_entry is None and st.session_state.responses_entry is None else ""}'>Select a Dataset to View:</div>", unsafe_allow_html = True)
+      st.markdown(f"<div style='padding-top: 7px; padding-right: 15px; text-align: right; {gray_text(st.session_state.applications_entry is None and st.session_state.responses_entry is None)}'>Select a Dataset to View:</div>", unsafe_allow_html = True)
     with col2:
       data_viewer_selection = st.selectbox(label = "Select a dataset to view",
                                            options = ["No Selection"] + [data for obj in ([st.session_state.data_objects[action_data_object_index]] if action_data_object_index != "Select a Data Object" else []) + [st.session_state.master_data] for data in [{"name" : f"{obj.name}: applications", "data" : obj.applications}, {"name" : f"{obj.name}: responses", "data" : obj.responses}]],

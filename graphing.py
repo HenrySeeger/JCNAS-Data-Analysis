@@ -61,6 +61,9 @@ linestyle_reference_table = {"-" : "Solid",
                              (0, (10, 3)) : "Long Dashes",
                              "-." : "Dashes and Dots"}
 
+def gray_text(disabled = False):
+  return "color: rgb(150, 150, 150);" if disabled else ""
+
 def interpret_colors(colors, desired_num_colors, entry_type):
   if len(colors) == 0:
     return ([list(plt.get_cmap("tab10")(i / 10)) for i in range(10)] * (1 + desired_num_colors // 10))[:desired_num_colors]
@@ -102,15 +105,14 @@ def interpret_ticks(tick_input, entry_type):
       return [10**tick for tick in [val / 10**num_decimals for val in range(*[int(val * 10**num_decimals) for val in tick_input[:3]])]]
 
 def default_color_selectors(label_name, disabled = False):
-  label_color = "color: #959595;" if disabled else ""
-  st.markdown(f"<div style='padding-left: 15px; {label_color}'>{label_name}:</div>", unsafe_allow_html = True)
+  st.markdown(f"<div style='padding-left: 15px; {gray_text(disabled)}'>{label_name}:</div>", unsafe_allow_html = True)
   col1, col2, col3, col4 = st.columns([2.5, 3.25, 1.5, 4.25], gap = None)
   with col1:
-    st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px; {label_color}'>Color Entry Type:</div>", unsafe_allow_html = True)
+    st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px; {gray_text(disabled)}'>Color Entry Type:</div>", unsafe_allow_html = True)
   with col2:
     new_colors_entry_type = st.selectbox(label = f"{label_name}_new_colors_entry_type", disabled = disabled, label_visibility = "collapsed", options = ["Multiple Entry", "Single Entry", "Color Map Entry"])
   with col3:
-    st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px; {label_color}'>Colors:</div>", unsafe_allow_html = True)
+    st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px; {gray_text(disabled)}'>Colors:</div>", unsafe_allow_html = True)
   with col4:
     if new_colors_entry_type == "Single Entry":
       new_colors = st.color_picker(label = f"{label_name}_New Colors", disabled = disabled, label_visibility = "collapsed", value = None)
@@ -125,21 +127,21 @@ st.header("Graphing")
 #* Select a Graph Type Header
 col1, col2 = st.columns([3, 11])
 with col1:
-  st.markdown("<div style='padding-top: 5.5px;'>Select a Graph Type:</div>", unsafe_allow_html = True)
+  st.markdown(f"<div style='padding-top: 5.5px; {gray_text(len(st.session_state.data_objects) == 0)}'>Select a Graph Type:</div>", unsafe_allow_html = True)
 with col2:
   st.selectbox(label = "Select graph type", options = ["Select a Graph Type", "Bar Plot", "Pie Chart", "Line Chart"], label_visibility = "collapsed", key = "GraphTypeSelect", disabled = len(st.session_state.data_objects) == 0)
 
-"" # Adds a vertical space on the page
+# "" # Adds a vertical space on the page
 
 def select_object_format(num):
   return num if type(num) == str else st.session_state.data_objects[num].name
 
-st.markdown(f"<h3 style='{"color: #808080" if st.session_state.GraphTypeSelect == "Select a Graph Type" else ""};'>Graph Parameters</h3>", unsafe_allow_html = True)
+# st.markdown(f"<h3 style='{"color: #808080" if st.session_state.GraphTypeSelect == "Select a Graph Type" else ""};'>Graph Parameters</h3>", unsafe_allow_html = True)
 
 #* Data Object Selector
 col1, col2 = st.columns([2, 10], gap = None)
 with col1:
-  st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15.0px; {"color: #808080;" if st.session_state.GraphTypeSelect == "Select a Graph Type" else ""}'>Data Objects:</div>", unsafe_allow_html = True)
+  st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px; {gray_text(st.session_state.GraphTypeSelect == "Select a Graph Type")}'>Data Objects:</div>", unsafe_allow_html = True)
 with col2:
   data_object_indices = st.multiselect(label = "Select a Data Object", disabled = st.session_state.GraphTypeSelect == "Select a Graph Type", options = list(range(len(st.session_state.data_objects))), label_visibility = "collapsed", default = None, format_func = select_object_format)
 
@@ -149,7 +151,7 @@ if st.session_state.GraphTypeSelect != "Select a Graph Type":
     #* Column Selection
     col1, col2 = st.columns([3, 9], gap = None)
     with col1:
-      st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px;'>Independent Variable:</div>", unsafe_allow_html = True)
+      st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px; {gray_text(len(data_object_indices) == 0)}'>Independent Variable:</div>", unsafe_allow_html = True)
     with col2:
       def intersection(sets):
         if len(sets) == 0:
@@ -167,17 +169,15 @@ if st.session_state.GraphTypeSelect != "Select a Graph Type":
         case np.dtypes.DateTime64DType:
           col1, col2 = st.columns([1.5, 10.5], gap = None)
           with col1:
-            st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px;'>Groups:</div>", unsafe_allow_html = True)
+            st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px; {gray_text(x_col_name == "No Variable Selected")}'>Groups:</div>", unsafe_allow_html = True)
           with col2:
             st.selectbox(label = "x_groups", disabled = x_col_name == "No Variable Selected", options = ["No Grouping Selected", "Yearly", "Quarterly", "Monthly"], key = "x_groups", accept_new_options = False, label_visibility = "collapsed")
 
           col1, col2 = st.columns([2, 10], gap = None)
           with col1:
-            st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px;'>Group Items:</div>", unsafe_allow_html = True)
+            st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px; {gray_text(x_col_name == "No Variable Selected" or len(st.session_state.x_groups) == 0)}'>Group Items:</div>", unsafe_allow_html = True)
           with col2:
             current_x_options = []
-            start_date = min(x_col)
-            end_date = max(x_col)
             def current_x_group_items_format(year):
               return str(year)
             match st.session_state.x_groups:
@@ -201,7 +201,7 @@ if st.session_state.GraphTypeSelect != "Select a Graph Type":
           #* Create Groups
           col1, col2 = st.columns([1.5, 10.5], gap = None)
           with col1:
-            st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px;'>Groups:</div>", unsafe_allow_html = True)
+            st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px; {gray_text(x_col_name == "No Variable Selected")}'>Groups:</div>", unsafe_allow_html = True)
           with col2:
             def x_groups_change():
               st.session_state.x_groups_dict = {key : st.session_state.x_groups_dict[key] if key in st.session_state.x_groups_dict.keys() else set() for key in st.session_state.x_groups}
@@ -212,7 +212,7 @@ if st.session_state.GraphTypeSelect != "Select a Graph Type":
           #* Choose a Group
           col1, col2 = st.columns([2.25, 9.75], gap = None)
           with col1:
-            st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px;'>Current Group:</div>", unsafe_allow_html = True)
+            st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px; {gray_text(x_col_name == "No Variable Selected" or len(st.session_state.x_groups) == 0)}'>Current Group:</div>", unsafe_allow_html = True)
           with col2:
             def current_x_group_change():
               if st.session_state.current_x_group == None:
@@ -224,7 +224,7 @@ if st.session_state.GraphTypeSelect != "Select a Graph Type":
           #* Add Items to the Group
           col1, col2 = st.columns([2, 10], gap = None)
           with col1:
-            st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px;'>Group Items:</div>", unsafe_allow_html = True)
+            st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px; {gray_text(x_col_name == "No Variable Selected" or len(st.session_state.x_groups) == 0 or st.session_state.current_x_group == None)}'>Group Items:</div>", unsafe_allow_html = True)
           with col2:
             def current_x_group_items_change():
               if st.session_state.current_x_group in st.session_state.x_groups_dict.keys():
@@ -240,7 +240,7 @@ if st.session_state.GraphTypeSelect != "Select a Graph Type":
         case np.dtypes.ObjectDType:
           col1, col2 = st.columns([1.5, 10.5], gap = None)
           with col1:
-            st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px;'>Groups:</div>", unsafe_allow_html = True)
+            st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px; {gray_text(x_col_name == "No Variable Selected")}'>Groups:</div>", unsafe_allow_html = True)
           with col2:
             def x_groups_change():
               st.session_state.x_groups_dict = {key : st.session_state.x_groups_dict[key] if key in st.session_state.x_groups_dict.keys() else set() for key in st.session_state.x_groups}
@@ -248,7 +248,7 @@ if st.session_state.GraphTypeSelect != "Select a Graph Type":
 
           col1, col2 = st.columns([2.25, 9.75], gap = None)
           with col1:
-            st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px;'>Current Group:</div>", unsafe_allow_html = True)
+            st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px; {gray_text(x_col_name == "No Variable Selected" or len(st.session_state.x_groups) == 0)}'>Current Group:</div>", unsafe_allow_html = True)
           with col2:
             def current_x_group_change():
               if st.session_state.current_x_group_items == None:
@@ -259,7 +259,7 @@ if st.session_state.GraphTypeSelect != "Select a Graph Type":
 
           col1, col2 = st.columns([2, 10], gap = None)
           with col1:
-            st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px;'>Group Items:</div>", unsafe_allow_html = True)
+            st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px; {gray_text(x_col_name == "No Variable Selected" or len(st.session_state.x_groups) == 0 or st.session_state.current_x_group == None)}'>Group Items:</div>", unsafe_allow_html = True)
           with col2:
             def current_x_group_items_change():
               st.session_state.x_groups_dict[st.session_state.current_x_group] = set(st.session_state.current_x_group_items)
@@ -269,7 +269,7 @@ if st.session_state.GraphTypeSelect != "Select a Graph Type":
           #* Create Groups
           col1, col2 = st.columns([1.5, 10.5], gap = None)
           with col1:
-            st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px;'>Groups:</div>", unsafe_allow_html = True)
+            st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px; {gray_text(x_col_name == "No Variable Selected")}'>Groups:</div>", unsafe_allow_html = True)
           with col2:
             def x_groups_change():
               st.session_state.x_groups_dict = {key : st.session_state.x_groups_dict[key] if key in st.session_state.x_groups_dict.keys() else set() for key in st.session_state.x_groups}
@@ -280,7 +280,7 @@ if st.session_state.GraphTypeSelect != "Select a Graph Type":
           #* Choose a Group
           col1, col2 = st.columns([2.25, 9.75], gap = None)
           with col1:
-            st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px;'>Current Group:</div>", unsafe_allow_html = True)
+            st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px; {gray_text(x_col_name == "No Variable Selected" or len(st.session_state.x_groups) == 0)}'>Current Group:</div>", unsafe_allow_html = True)
           with col2:
             def current_x_group_change():
               if st.session_state.current_x_group_items == None:
@@ -292,7 +292,7 @@ if st.session_state.GraphTypeSelect != "Select a Graph Type":
           #* Add Items to the Group
           col1, col2 = st.columns([2, 10], gap = None)
           with col1:
-            st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px;'>Group Items:</div>", unsafe_allow_html = True)
+            st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px; {gray_text(x_col_name == "No Variable Selected" or len(st.session_state.x_groups) == 0 or st.session_state.current_x_group == None)}'>Group Items:</div>", unsafe_allow_html = True)
           with col2:
             def current_x_group_items_change():
               if st.session_state.current_x_group in st.session_state.x_groups_dict.keys():
@@ -323,7 +323,7 @@ if st.session_state.GraphTypeSelect != "Select a Graph Type":
           #* Choose Bounds
           col1, col2, col3, col4 = st.columns([1, 2.5, 1, 2.5], gap = None)
           with col1:
-            st.markdown("<div style='padding-top: 8px;'>Lower Bound</div>", unsafe_allow_html = True)
+            st.markdown(f"<div style='padding-top: 8px; {gray_text(x_col_name == "No Variable Selected" or len(st.session_state.x_groups) == 0 or st.session_state.current_x_group == None or min_value > max_value)}'>Lower Bound</div>", unsafe_allow_html = True)
           with col2:
             if "x_num_upper_bound" in st.session_state:
               if st.session_state.x_num_lower_bound != None:
@@ -338,7 +338,7 @@ if st.session_state.GraphTypeSelect != "Select a Graph Type":
             st.number_input(label = "x_num_lower_bound", min_value = min_value, max_value = max_value, step = 1 if x_col.dtype == int else 1.0, placeholder = min_value, key = "x_num_lower_bound", label_visibility = "collapsed", width = 215, value = None, disabled = x_col_name == "No Variable Selected" or len(st.session_state.x_groups) == 0 or st.session_state.current_x_group == None or min_value > max_value)
           
           with col3:
-            st.markdown("<div style='padding-top: 8px;'>Upper Bound</div>", unsafe_allow_html = True)
+            st.markdown(f"<div style='padding-top: 8px; {gray_text(x_col_name == "No Variable Selected" or len(st.session_state.x_groups) == 0 or st.session_state.current_x_group == None or min_value > max_value)}'>Upper Bound</div>", unsafe_allow_html = True)
           with col4:
             if "x_num_upper_bound" in st.session_state:
               if st.session_state.x_num_upper_bound != None:
@@ -386,7 +386,7 @@ if st.session_state.GraphTypeSelect != "Select a Graph Type":
       #* Select a group to add items to
       col1, col2 = st.columns([2.25, 9.75], gap = None)
       with col1:
-        st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px;'>Current Group:</div>", unsafe_allow_html = True)
+        st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px; {gray_text(len(st.session_state.y_groups) == 0)}'>Current Group:</div>", unsafe_allow_html = True)
       with col2:
         def current_y_group_change():
           if st.session_state.current_y_group != None:
@@ -397,7 +397,7 @@ if st.session_state.GraphTypeSelect != "Select a Graph Type":
       #* Column Selection
       col1, col2 = st.columns([3, 9], gap = None)
       with col1:
-        st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px;'>Dependent Variable:</div>", unsafe_allow_html = True)
+        st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px; {gray_text(st.session_state.current_y_group in [None, ""] or len(data_object_indices) == 0)}'>Dependent Variable:</div>", unsafe_allow_html = True)
       with col2:
         def intersection(sets):
           if len(sets) == 0:
@@ -408,7 +408,7 @@ if st.session_state.GraphTypeSelect != "Select a Graph Type":
           return rtn
         def y_col_name_select_change():
           st.session_state.y_groups_dict[st.session_state.current_y_group] = [st.session_state.y_col_name_select, st.session_state.current_y_group_items]
-        y_col_name = st.selectbox(label = "y_col_name_select", key = "y_col_name_select", disabled = st.session_state.current_y_group in [None, ""], options = ["No Variable Selected"] + sorted(intersection([set(st.session_state.data_objects[index].applications.keys()) | set(st.session_state.data_objects[index].responses.keys()) for index in data_object_indices])), label_visibility = "collapsed", on_change = y_col_name_select_change)
+        y_col_name = st.selectbox(label = "y_col_name_select", key = "y_col_name_select", disabled = st.session_state.current_y_group in [None, ""] or len(data_object_indices) == 0, options = ["No Variable Selected"] + sorted(intersection([set(st.session_state.data_objects[index].applications.keys()) | set(st.session_state.data_objects[index].responses.keys()) for index in data_object_indices])), label_visibility = "collapsed", on_change = y_col_name_select_change)
         y_col = st.session_state.data_objects[data_object_indices[0]].key_owner(y_col_name)[0][y_col_name] if y_col_name != "No Variable Selected" else ""
 
       #* Variable Grouping
@@ -418,21 +418,19 @@ if st.session_state.GraphTypeSelect != "Select a Graph Type":
             #* Select a grouping option
             col1, col2 = st.columns([2.25, 9.75], gap = None)
             with col1:
-              st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px;'>Date Grouping:</div>", unsafe_allow_html = True)
+              st.markdown(f"<div style='padding-top: 5.5px; text-align: right; padding-right: 15px;'>Date Grouping:</div>", unsafe_allow_html = True)
             with col2:
               def date_groups_change():
                 st.session_state.current_y_group_items = []
                 st.session_state.y_groups_dict[st.session_state.current_y_group] = [y_col_name, st.session_state.current_y_group_items]
-              st.selectbox(label = "date_groups", disabled = False, options = ["No Grouping Selected", "Yearly", "Quarterly", "Monthly"], key = "date_groups", accept_new_options = False, label_visibility = "collapsed", on_change = date_groups_change)
+              st.selectbox(label = "date_groups", options = ["No Grouping Selected", "Yearly", "Quarterly", "Monthly"], key = "date_groups", accept_new_options = False, label_visibility = "collapsed", on_change = date_groups_change)
 
             #* Add items to the selected group
             col1, col2 = st.columns([2, 10], gap = None)
             with col1:
-              st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px;'>Group Items:</div>", unsafe_allow_html = True)
+              st.markdown(f"<div style='padding-top: 7px; text-align: right; padding-right: 15px; {gray_text(y_col_name == "No Variable Selected" or len(st.session_state.date_groups) == 0 or st.session_state.date_groups == "No Grouping Selected")}'>Group Items:</div>", unsafe_allow_html = True)
             with col2:
               current_y_options = []
-              start_date = min(y_col)
-              end_date = max(y_col)
               def current_y_group_items_format(year):
                 return str(year)
               match st.session_state.date_groups:
@@ -452,13 +450,13 @@ if st.session_state.GraphTypeSelect != "Select a Graph Type":
               def current_y_group_items_change():
                 if st.session_state.current_y_group in st.session_state.y_groups_dict.keys():
                   st.session_state.y_groups_dict[st.session_state.current_y_group] = [y_col_name, st.session_state.current_y_group_items]
-              st.multiselect(label = "current_y_group_items", disabled = y_col_name == "No Variable Selected" or len(st.session_state.date_groups) == 0, key = "current_y_group_items", options = current_y_options, label_visibility = "collapsed", format_func = current_y_group_items_format, on_change = current_y_group_items_change)
+              st.multiselect(label = "current_y_group_items", disabled = y_col_name == "No Variable Selected" or len(st.session_state.date_groups) == 0 or st.session_state.date_groups == "No Grouping Selected", key = "current_y_group_items", options = current_y_options, label_visibility = "collapsed", format_func = current_y_group_items_format, on_change = current_y_group_items_change)
 
           case pd.StringDtype:
             #* Add items to the selected group
             col1, col2 = st.columns([2, 10], gap = None)
             with col1:
-              st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px;'>Group Items:</div>", unsafe_allow_html = True)
+              st.markdown(f"<div style='padding-top: 7px; text-align: right; padding-right: 15px; {gray_text(y_col_name == "No Variable Selected" or len(st.session_state.y_groups) == 0)}'>Group Items:</div>", unsafe_allow_html = True)
             with col2:
               def current_y_group_items_change():
                 if st.session_state.current_y_group in st.session_state.y_groups_dict.keys():
@@ -474,7 +472,7 @@ if st.session_state.GraphTypeSelect != "Select a Graph Type":
           case np.dtypes.ObjectDType:
             col1, col2 = st.columns([2, 10], gap = None)
             with col1:
-              st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px;'>Group Items:</div>", unsafe_allow_html = True)
+              st.markdown(f"<div style='padding-top: 7px; text-align: right; padding-right: 15px; {gray_text(y_col_name == "No Variable Selected" or len(st.session_state.y_groups) == 0)}'>Group Items:</div>", unsafe_allow_html = True)
             with col2:
               def current_y_group_items_change():
                 # st.session_state.y_groups_dict[st.session_state.current_y_group] = set(st.session_state.current_y_group_items)
@@ -484,11 +482,12 @@ if st.session_state.GraphTypeSelect != "Select a Graph Type":
           case _:
             st.markdown(f"<div style='color: rgb(255, 0, 0); padding-bottom: 8px;'>Variables with type '{y_col.dtype}' are invalid</div>", unsafe_allow_html = True)
       except:
-        col1, col2 = st.columns([2, 10], gap = None)
-        with col1:
-          st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px;'>Group Items:</div>", unsafe_allow_html = True)
-        with col2:
-          st.multiselect(label = "placeholder", disabled = True, options = [], label_visibility = "collapsed")
+        ""
+        # col1, col2 = st.columns([2, 10], gap = None)
+        # with col1:
+        #   st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px; {gray_text(True)}'>Group Items:</div>", unsafe_allow_html = True)
+        # with col2:
+        #   st.multiselect(label = "placeholder", disabled = True, options = [], label_visibility = "collapsed")
 
   #* Figure Layout
   with st.expander(label = "Figure Layout"):
@@ -631,20 +630,19 @@ if st.session_state.GraphTypeSelect != "Select a Graph Type":
       st.markdown(f"<div style='padding-top: 8.5px; text-align: right; padding-right: 15px;'>Enable Legend:</div>", unsafe_allow_html = True)
     with col2:
       show_legend = st.toggle(label = "show legend", value = True, label_visibility = "collapsed")
-      legend_parameters_label_color = "" if show_legend else "color: #959595"
     with col3:
-      st.markdown(f"<div style='padding-top: 8.5px; text-align: right; padding-right: 15px; {legend_parameters_label_color};'>Number of Columns:</div>", unsafe_allow_html = True)
+      st.markdown(f"<div style='padding-top: 8.5px; text-align: right; padding-right: 15px; {gray_text(not show_legend)};'>Number of Columns:</div>", unsafe_allow_html = True)
     with col4:
       legend_ncols = st.number_input(label = "legend ncols", value = 1, min_value = 1, step = 1, disabled = not show_legend, label_visibility = "collapsed")      
 
     #* Row/Col Dimensions
     col1, col2, col3, col4 = st.columns([2.25, 3.75, 2.25, 3.75], gap = None)
     with col1:
-      st.markdown(f"<div style='padding-top: 8.5px; text-align: right; padding-right: 15px; {legend_parameters_label_color};'>X-Coordinate:</div>", unsafe_allow_html = True)
+      st.markdown(f"<div style='padding-top: 8.5px; text-align: right; padding-right: 15px; {gray_text(not show_legend)};'>X-Coordinate:</div>", unsafe_allow_html = True)
     with col2:
       legend_xpos = st.number_input(label = "legend xpos", value = None, step = 0.01, disabled = not show_legend, label_visibility = "collapsed")
     with col3:
-      st.markdown(f"<div style='padding-top: 8.5px; text-align: right; padding-right: 15px; {legend_parameters_label_color};'>Y-Coordinate:</div>", unsafe_allow_html = True)
+      st.markdown(f"<div style='padding-top: 8.5px; text-align: right; padding-right: 15px; {gray_text(not show_legend)};'>Y-Coordinate:</div>", unsafe_allow_html = True)
     with col4:
       legend_ypos = st.number_input(label = "legend ypos", value = None, step = 0.01, disabled = not show_legend, label_visibility = "collapsed")
 
@@ -684,15 +682,14 @@ if st.session_state.GraphTypeSelect != "Select a Graph Type":
     #* New Labels Toggle
     col1, col2 = st.columns([3, 9], gap = None)
     with col1:
-      st.markdown(f"<div style='padding-top: 8.5px; text-align: right; padding-right: 15px; {legend_parameters_label_color};'>Manual Legend Entry:</div>", unsafe_allow_html = True)
+      st.markdown(f"<div style='padding-top: 8.5px; text-align: right; padding-right: 15px; {gray_text(not show_legend)};'>Manual Legend Entry:</div>", unsafe_allow_html = True)
     with col2:
       manual_legend_entry_toggle = st.toggle(label = "manual legend entry", value = False, disabled = not show_legend, label_visibility = "collapsed")
 
     #* Optional Different Legend Labels
-    manual_legend_parameters_label_color = "" if show_legend and manual_legend_entry_toggle else "color: #959595"
     col1, col2 = st.columns([2.5, 9.5], gap = None)
     with col1:
-      st.markdown(f"<div style='padding-top: 7.5px; text-align: right; padding-right: 15px; {manual_legend_parameters_label_color};'>Manual Labels:</div>", unsafe_allow_html = True)
+      st.markdown(f"<div style='padding-top: 7.5px; text-align: right; padding-right: 15px; {gray_text(not (show_legend and manual_legend_entry_toggle))};'>Manual Labels:</div>", unsafe_allow_html = True)
     with col2:
       legend_new_labels = st.multiselect(label = "legend new labels", disabled = not (show_legend and manual_legend_entry_toggle), options = None, accept_new_options = True, label_visibility = "collapsed")
 
