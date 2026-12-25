@@ -185,13 +185,15 @@ if st.session_state.GraphTypeSelect != "Select a Graph Type":
                 current_x_options = list({val.year for val in x_col if not pd.isna(val)})
               
               case "Quarterly":
-                current_x_options = list({(pd.Timestamp(f"{val.year}/{(val.month - 1) // 3 * 3 + 1}/1"), pd.Timestamp(f"{val.year}/{((val.month - 1) // 3 + 1) * 3}/{pd.Timestamp(f"2000/{((val.month - 1) // 3 + 1) * 3}/1").days_in_month}") + pd.Timedelta(value = 8.64 * 10**13 - 1, unit = "nanoseconds")) for val in x_col if not pd.isna(val)})
+                current_x_options = {val.year + ((val.month + 2) // 3 / 10) for val in x_col if not pd.isna(val)}
+                current_x_options = [(pd.Timestamp(f"{int(val // 1)}/{round((val % 1) * 30 - 2)}/1"), pd.Timestamp(f"{int(val // 1)}/{round((val % 1) * 30)}/{pd.Timestamp(f"2000/{round((val % 1) * 30)}/1").days_in_month}") + pd.Timedelta(value = 8.64 * 10**13 - 1, unit = "nanoseconds")) for val in current_x_options]
                 def current_x_group_items_format(dates):
                   quarter_months_lookup_table = {1 : "Jan-Mar", 2: "Apr-Jun", 3 : "Jul-Sep", 4 : "Oct-Dec"}
                   return f"{dates[0].year} {quarter_months_lookup_table[dates[1].month / 3]}"
               
               case "Monthly":
-                current_x_options = list({(pd.Timestamp(f"{val.year}/{val.month}/1"), pd.Timestamp(f"{val.year}/{val.month}/{pd.Timestamp(f"{val.year}/{val.month}/1").days_in_month}") + pd.Timedelta(value = 8.64 * 10**13 - 1, unit = "nanoseconds")) for val in x_col if not pd.isna(val)})
+                current_x_options = {val.year + val.month / 100 for val in x_col if not pd.isna(val)}
+                current_x_options = [(pd.Timestamp(f"{int(val // 1)}/{round((val % 1) * 100)}/1"), pd.Timestamp(f"{int(val // 1)}/{round((val % 1) * 100)}/{pd.Timestamp(f"{int(val // 1)}/{round((val % 1) * 100)}/1").days_in_month}") + pd.Timedelta(value = 8.64 * 10**13 - 1, unit = "nanoseconds")) for val in current_x_options]
                 def current_x_group_items_format(dates):
                   return f"{dates[0].year}-{str(dates[0].month).zfill(2)}"
             current_x_options.sort()
@@ -437,12 +439,14 @@ if st.session_state.GraphTypeSelect != "Select a Graph Type":
                 case "Yearly":
                   current_y_options = list({val.year for val in y_col if not pd.isna(val)})
                 case "Quarterly":
-                  current_y_options = list({(pd.Timestamp(f"{val.year}/{(val.month - 1) // 3 * 3 + 1}/1"), pd.Timestamp(f"{val.year}/{((val.month - 1) // 3 + 1) * 3}/{pd.Timestamp(f"2000/{((val.month - 1) // 3 + 1) * 3}/1").days_in_month}") + pd.Timedelta(value = 8.64 * 10**13 - 1, unit = "nanoseconds")) for val in y_col if not pd.isna(val)})
+                  current_y_options = {val.year + ((val.month + 2) // 3 / 10) for val in y_col if not pd.isna(val)}
+                  current_y_options = [(pd.Timestamp(f"{int(val // 1)}/{round((val % 1) * 30 - 2)}/1"), pd.Timestamp(f"{int(val // 1)}/{round((val % 1) * 30)}/{pd.Timestamp(f"2000/{round((val % 1) * 30)}/1").days_in_month}") + pd.Timedelta(value = 8.64 * 10**13 - 1, unit = "nanoseconds")) for val in current_y_options]
                   def current_y_group_items_format(dates):
                     quarter_months_lookup_table = {1 : "Jan-Mar", 2: "Apr-Jun", 3 : "Jul-Sep", 4 : "Oct-Dec"}
                     return f"{dates[0].year} {quarter_months_lookup_table[dates[1].month / 3]}"
                 case "Monthly":                                                                                                                                                                                                                                # 1 day - 1 nanosecond
-                  current_x_options = list({(pd.Timestamp(f"{val.year}/{val.month}/1"), pd.Timestamp(f"{val.year}/{val.month}/{pd.Timestamp(f"{val.year}/{val.month}/1").days_in_month}") + pd.Timedelta(value = 8.64 * 10**13 - 1, unit = "nanoseconds")) for val in y_col if not pd.isna(val)})
+                  current_y_options = {val.year + val.month / 100 for val in y_col if not pd.isna(val)}
+                  current_y_options = [(pd.Timestamp(f"{int(val // 1)}/{round((val % 1) * 100)}/1"), pd.Timestamp(f"{int(val // 1)}/{round((val % 1) * 100)}/{pd.Timestamp(f"{int(val // 1)}/{round((val % 1) * 100)}/1").days_in_month}") + pd.Timedelta(value = 8.64 * 10**13 - 1, unit = "nanoseconds")) for val in current_y_options]
                   def current_y_group_items_format(dates):
                     return f"{dates[0].year}-{str(dates[0].month).zfill(2)}"
               current_y_options.sort()
@@ -483,11 +487,6 @@ if st.session_state.GraphTypeSelect != "Select a Graph Type":
             st.markdown(f"<div style='color: rgb(255, 0, 0); padding-bottom: 8px;'>Variables with type '{y_col.dtype}' are invalid</div>", unsafe_allow_html = True)
       except:
         ""
-        # col1, col2 = st.columns([2, 10], gap = None)
-        # with col1:
-        #   st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px; {gray_text(True)}'>Group Items:</div>", unsafe_allow_html = True)
-        # with col2:
-        #   st.multiselect(label = "placeholder", disabled = True, options = [], label_visibility = "collapsed")
 
   #* Figure Layout
   with st.expander(label = "Figure Layout"):
@@ -538,7 +537,7 @@ if st.session_state.GraphTypeSelect != "Select a Graph Type":
       #* Tick Labels
       col1, col2 = st.columns([2, 10], gap = None)
       with col1:
-        st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px;'>Tick labels:</div>", unsafe_allow_html = True)
+        st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px;'>Tick Labels:</div>", unsafe_allow_html = True)
       with col2:
         x_axis_tick_labels = st.multiselect(label = "x_axis_tick_labels", options = [], label_visibility = "collapsed", accept_new_options = True)
 
@@ -589,7 +588,7 @@ if st.session_state.GraphTypeSelect != "Select a Graph Type":
       #* Tick Labels
       col1, col2 = st.columns([2, 10], gap = None)
       with col1:
-        st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px;'>Tick labels:</div>", unsafe_allow_html = True)
+        st.markdown(f"<div style='padding-top: 6.5px; text-align: right; padding-right: 15px;'>Tick Labels:</div>", unsafe_allow_html = True)
       with col2:
         y_axis_tick_labels = st.multiselect(label = "y_axis_tick_labels", options = [], label_visibility = "collapsed", accept_new_options = True)
 
